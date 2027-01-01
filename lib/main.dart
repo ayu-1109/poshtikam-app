@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/app_router.dart';
+import 'core/poshtikam_theme.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,12 +16,7 @@ class PoshtikamApp extends StatelessWidget {
     return MaterialApp.router(
       title: 'Poshtikam',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF2E5A3A),
-        ),
-        useMaterial3: true,
-      ),
+      theme: PoshtikamTheme.lightTheme,
       routerConfig: appRouter,
     );
   }
