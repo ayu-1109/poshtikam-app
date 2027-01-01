@@ -13,6 +13,10 @@ workflows:
       - name: Analyze
         script: flutter analyze
       - name: Build Android App Bundle
-        script: flutter build appbundle --release
+        script: >
+          flutter build appbundle --release
+          --dart-define=SHOPIFY_STORE_DOMAIN=$SHOPIFY_STORE_DOMAIN
+          --dart-define=SHOPIFY_API_VERSION=$SHOPIFY_API_VERSION
+          --dart-define=SHOPIFY_STOREFRONT_TOKEN=$SHOPIFY_STOREFRONT_TOKEN
     artifacts:
       - build/app/outputs/bundle/release/*.aab
