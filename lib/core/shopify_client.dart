@@ -75,7 +75,7 @@ class ShopifyClient {
     );
 
     if (res.statusCode < 200 || res.statusCode >= 300) {
-      throw Exception('Storefront HTTP ${res.statusCode}:${res.body}');
+      throw Exception('Storefront HTTP ${res.statusCode}: ${res.body}');
     }
 
     final decoded = jsonDecode(res.body) as Map<String, dynamic>;
@@ -110,6 +110,8 @@ class ShopifyClient {
 
       final compareAmount = minCompare?['amount']?.toString();
       final priceAmount = minPrice?['amount']?.toString();
+      final parsedPrice = double.tryParse(priceAmount ?? '') ?? 0;
+      final parsedCompare = double.tryParse(compareAmount ?? '') ?? 0;
 
       return StorefrontProduct(
         id: node['id'] as String? ?? '',
@@ -118,10 +120,7 @@ class ShopifyClient {
         variantId: firstVariantId,
         imageUrl: featured?['url'] as String?,
         priceAmount: priceAmount,
-        compareAtAmount:
-            (compareAmount != null &&
-                compareAmount != '0.0' &&
-                compareAmount != priceAmount)
+        compareAtAmount: (parsedCompare > parsedPrice && parsedCompare > 0)
             ? compareAmount
             : null,
         currencyCode: minPrice?['currencyCode']?.toString(),
@@ -172,7 +171,7 @@ class ShopifyClient {
     int first = 40,
   }) async {
     const query = r'''
-      query CollectionProducts($handle: String!,$first: Int!) {
+      query CollectionProducts($handle: String!, $first: Int!) {
         collection(handle: $handle) {
           products(first: $first) {
             edges {
@@ -222,8 +221,8 @@ class ShopifyClient {
     if (trimmed.isEmpty) return const [];
 
     const query = r'''
-      query SearchProducts($query: String!,$first: Int!) {
-        products(first: $first, query:$query) {
+      query SearchProducts($query: String!, $first: Int!) {
+        products(first: $first, query: $query) {
           edges {
             node {
               id
