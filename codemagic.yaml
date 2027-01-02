@@ -1,58 +1,72 @@
 workflows:
-  android-base-build:
-    name: Poshtikam Android Base (AAB)
-    max_build_duration: 60
-    environment:
-      flutter: stable
-      groups:
-        - shopify_credentials
-      vars:
-        SHOPIFY_STORE_DOMAIN: "poshtikam.myshopify.com"
-        SHOPIFY_API_VERSION: "2026-10"
-    scripts:
-      - name: Get packages
-        script: flutter pub get
-      - name: Analyze
-        script: flutter analyze || true
-      - name: Scaffold Android project
-        script: |
-          if [ ! -f android/app/build.gradle ] && [ ! -f android/app/build.gradle.kts ]; then
-            flutter create --org com.poshtikam --project-name poshtikam_app --platforms=android .
-          fi
-      - name: Build Android App Bundle
-        script: >
-          flutter build appbundle --release
-          --dart-define=SHOPIFY_STORE_DOMAIN=$SHOPIFY_STORE_DOMAIN
-          --dart-define=SHOPIFY_API_VERSION=$SHOPIFY_API_VERSION
-          --dart-define=SHOPIFY_STOREFRONT_TOKEN=$SHOPIFY_STOREFRONT_TOKEN
-    artifacts:
-      - build/app/outputs/bundle/release/*.aab
-
   android-apk-test:
-    name: Poshtikam Android APK (Tablet Test)
+    name: Android APK Test + Storefront Diagnostics
     max_build_duration: 60
     environment:
-      flutter: stable
       groups:
         - shopify_credentials
       vars:
         SHOPIFY_STORE_DOMAIN: "poshtikam.myshopify.com"
         SHOPIFY_API_VERSION: "2026-10"
+        TEST_SEARCH_QUERY: "guruchana"
+        TEST_COLLECTION_HANDLE: "premium-nuts"
+      flutter: stable
     scripts:
-      - name: Get packages
-        script: flutter pub get
-      - name: Analyze
-        script: flutter analyze || true
-      - name: Scaffold Android project
+      - name: Verify dart-define env presence (masked)
         script: |
-          if [ ! -f android/app/build.gradle ] && [ ! -f android/app/build.gradle.kts ]; then
-            flutter create --org com.poshtikam --project-name poshtikam_app --platforms=android .
+          set -e
+          echo "DOMAIN=${SHOPIFY_STORE_DOMAIN:-<MISSING>}"
+          echo "API_VERSION=${SHOPIFY_API_VERSION:-<MISSING>}"
+          if [ -n "${SHOPIFY_STOREFRONT_TOKEN:-}" ]; then
+            echo "TOKEN_STATUS=PRESENT (len=${#SHOPIFY_STOREFRONT_TOKEN})"
+          else
+            echo "TOKEN_STATUS=EMPTY_OR_MISSING"
           fi
-      - name: Build Release APK
-        script: >
-          flutter build apk --release
-          --dart-define=SHOPIFY_STORE_DOMAIN=$SHOPIFY_STORE_DOMAIN
-          --dart-define=SHOPIFY_API_VERSION=$SHOPIFY_API_VERSION
-          --dart-define=SHOPIFY_STOREFRONT_TOKEN=$SHOPIFY_STOREFRONT_TOKEN
+      - name: Check lib/ references to dart-define keys
+        script: |
+          echo "--- String.fromEnvironment usages in lib/ ---"
+          grep -rn "fromEnvironment" lib/ || echo "NO_FROM_ENVIRONMENT_FOUND"
+          echo "--- SHOPIFY_ references in lib/ ---"
+          grep -rn "SHOPIFY_" lib/ || echo "NO_SHOPIFY_CONST_FOUND"
+      - name: Probe Storefront API (search + collection + raw errors)
+        script: |
+          set -euo pipefail
+          ENDPOINT="https://${SHOPIFY_STORE_DOMAIN}/api/${SHOPIFY_API_VERSION}/graphql.json"
+          echo "Probing: $ENDPOINT"
+
+          if [ -z "${SHOPIFY_STOREFRONT_TOKEN:-}" ]; then
+            echo "SKIP_PROBE: SHOPIFY_STOREFRONT_TOKEN is empty"
+            exit 0
+          fi
+
+          echo "=== Case 1: Search query (${TEST_SEARCH_QUERY}) ==="
+          curl -sS -w "\nHTTP_STATUS:%{http_code}\n" \
+            -X POST "$ENDPOINT" \
+            -H "Content-Type: application/json" \
+            -H "X-Shopify-Storefront-Access-Token: ${SHOPIFY_STOREFRONT_TOKEN}" \
+            -d "{\"query\":\"query(\$q:String!){products(first:5,query:\$q){edges{node{id title handle availableForSale}}}}\",\"variables\":{\"q\":\"${TEST_SEARCH_QUERY}\"}}"
+
+          echo "=== Case 2: Collection handle (${TEST_COLLECTION_HANDLE}) ==="
+          curl -sS -w "\nHTTP_STATUS:%{http_code}\n" \
+            -X POST "$ENDPOINT" \
+            -H "Content-Type: application/json" \
+            -H "X-Shopify-Storefront-Access-Token: ${SHOPIFY_STOREFRONT_TOKEN}" \
+            -d "{\"query\":\"query(\$h:String!){collection(handle:\$h){id title handle products(first:5){edges{node{id title availableForSale}}}}}\",\"variables\":{\"h\":\"${TEST_COLLECTION_HANDLE}\"}}"
+
+          echo "=== Case 3: Broad active catalog check (first 3 products) ==="
+          curl -sS -w "\nHTTP_STATUS:%{http_code}\n" \
+            -X POST "$ENDPOINT" \
+            -H "Content-Type: application/json" \
+            -H "X-Shopify-Storefront-Access-Token: ${SHOPIFY_STOREFRONT_TOKEN}" \
+            -d '{"query":"{products(first:3){edges{node{id title handle}}}}"}'
+      - name: Get Flutter dependencies
+        script: |
+          flutter pub get
+      - name: Build release APK with dart-defines
+        script: |
+          flutter build apk --release \
+            --dart-define=SHOPIFY_STORE_DOMAIN="${SHOPIFY_STORE_DOMAIN}" \
+            --dart-define=SHOPIFY_API_VERSION="${SHOPIFY_API_VERSION}" \
+            --dart-define=SHOPIFY_STOREFRONT_TOKEN="${SHOPIFY_STOREFRONT_TOKEN}"
     artifacts:
       - build/app/outputs/flutter-apk/*.apk
