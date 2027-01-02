@@ -37,7 +37,7 @@ class ShopifyClient {
 
   Uri get _endpoint => Uri.https(storeDomain, '/api/$apiVersion/graphql.json');
 
-  Future> _postGraphQL(
+  Future<dynamic> _postGraphQL(
     String query,
     Map<String, dynamic> variables,
   ) async {
@@ -62,7 +62,7 @@ class ShopifyClient {
     if (decoded['errors'] != null) {
       throw Exception('GraphQL errors: ${jsonEncode(decoded['errors'])}');
     }
-    return (decoded['data'] as Map<String, dynamic>? ?? {});
+    return decoded['data'] ?? <String, dynamic>{};
   }
 
   List<StorefrontProduct> _parseEdges(List<dynamic>? edges) {
@@ -111,7 +111,8 @@ class ShopifyClient {
       }
     ''';
 
-    final data = await _postGraphQL(query, {'handle': handle, 'first': first});
+    final rawData = await _postGraphQL(query, {'handle': handle, 'first': first});
+    final data = (rawData as Map?)?.cast<String, dynamic>() ?? <String, dynamic>{};
     final collection = data['collection'] as Map<String, dynamic>?;
     if (collection == null) {
       throw Exception('Collection not found for handle: $handle');
@@ -146,9 +147,9 @@ class ShopifyClient {
       }
     ''';
 
-    final data = await _postGraphQL(query, {'query': trimmed, 'first': first});
+    final rawData = await _postGraphQL(query, {'query': trimmed, 'first': first});
+    final data = (rawData as Map?)?.cast<String, dynamic>() ?? <String, dynamic>{};
     final products = data['products'] as Map<String, dynamic>?;
     return _parseEdges(products?['edges'] as List<dynamic>?);
   }
 }
-
