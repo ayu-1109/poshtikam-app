@@ -17,50 +17,42 @@ class PoshtikamHeader extends StatelessWidget implements PreferredSizeWidget {
   });
 
   @override
-  Size get preferredSize => const Size.fromHeight(64);
+  Size get preferredSize => const Size.fromHeight(58);
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: const Color(0xFF2B0B30),
+      color: PoshtikamTheme.backgroundWhite,
       child: SafeArea(
         bottom: false,
         child: Container(
-          height: 64,
+          height: 58,
           padding: const EdgeInsets.symmetric(horizontal: 8),
           child: Row(
             children: [
               if (showBack)
                 IconButton(
-                  icon: const Icon(Icons.arrow_back, color: Colors.white),
+                  icon: const Icon(Icons.arrow_back, color: PoshtikamTheme.accentPurple),
                   onPressed: () => Navigator.of(context).maybePop(),
                 )
               else
                 IconButton(
-                  icon: const Icon(Icons.search, color: Colors.white),
+                  icon: const Icon(Icons.search, color: PoshtikamTheme.accentPurple),
                   onPressed: onSearchTap,
                 ),
               Expanded(
                 child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                    child: Image.network(
-                      PoshtikamTheme.bannerLogoUrl,
-                      height: 44,
-                      fit: BoxFit.contain,
-                      errorBuilder: (_, __, ___) => Image.network(
-                        PoshtikamTheme.headerLogoUrl,
-                        height: 44,
-                        fit: BoxFit.contain,
-                        errorBuilder: (_, __, ___) => const Text(
-                          'POSHTIKAM',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.5,
-                          ),
-                        ),
+                  child: Image.network(
+                    PoshtikamTheme.headerLogoUrl,
+                    height: 38,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => const Text(
+                      'POSHTIKAM',
+                      style: TextStyle(
+                        color: PoshtikamTheme.accentPurple,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.4,
                       ),
                     ),
                   ),
@@ -73,23 +65,24 @@ class PoshtikamHeader extends StatelessWidget implements PreferredSizeWidget {
                   return Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      IconButton(
-                        icon: Icon(
-                          state.wishlistCount > 0
-                              ? Icons.favorite
-                              : Icons.favorite_border,
-                          color: Colors.white,
+                      if (showBack)
+                        IconButton(
+                          icon: Icon(
+                            state.wishlistCount > 0
+                                ? Icons.favorite
+                                : Icons.favorite_border,
+                            color: PoshtikamTheme.accentPurple,
+                          ),
+                          onPressed: onWishlistTap ??
+                              () => showStoreBagSheet(context, initialTab: 1),
                         ),
-                        onPressed: onWishlistTap ??
-                            () => showStoreBagSheet(context, initialTab: 1),
-                      ),
                       Stack(
                         alignment: Alignment.center,
                         children: [
                           IconButton(
                             icon: const Icon(
                               Icons.shopping_basket_outlined,
-                              color: Colors.white,
+                              color: PoshtikamTheme.accentPurple,
                             ),
                             onPressed: onCartTap ??
                                 () => showStoreBagSheet(context, initialTab: 0),
