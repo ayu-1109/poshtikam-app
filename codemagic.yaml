@@ -8,7 +8,7 @@ workflows:
       vars:
         SHOPIFY_STORE_DOMAIN: "poshtikam.myshopify.com"
         SHOPIFY_API_VERSION: "2026-10"
-        TEST_SEARCH_QUERY: "guruchana"
+        TEST_SEARCH_QUERY: "Gud Chana"
         TEST_COLLECTION_HANDLE: "premium-nuts"
       flutter: stable
     scripts:
@@ -22,43 +22,21 @@ workflows:
           else
             echo "TOKEN_STATUS=EMPTY_OR_MISSING"
           fi
-      - name: Check lib/ references to dart-define keys
-        script: |
-          echo "--- String.fromEnvironment usages in lib/ ---"
-          grep -rn "fromEnvironment" lib/ || echo "NO_FROM_ENVIRONMENT_FOUND"
-          echo "--- SHOPIFY_ references in lib/ ---"
-          grep -rn "SHOPIFY_" lib/ || echo "NO_SHOPIFY_CONST_FOUND"
-      - name: Probe Storefront API (search + collection + raw errors)
+      - name: Probe Storefront API
         script: |
           set -euo pipefail
           ENDPOINT="https://${SHOPIFY_STORE_DOMAIN}/api/${SHOPIFY_API_VERSION}/graphql.json"
-          echo "Probing: $ENDPOINT"
-
-          if [ -z "${SHOPIFY_STOREFRONT_TOKEN:-}" ]; then
-            echo "SKIP_PROBE: SHOPIFY_STOREFRONT_TOKEN is empty"
-            exit 0
+          curl -sS -w "\nHTTP_STATUS:%{http_code}\n" \
+            -X POST "$ENDPOINT" \
+            -H "Content-Type: application/json" \
+            -H "X-Shopify-Storefront-Access-Token: ${SHOPIFY_STOREFRONT_TOKEN}" \
+            -d "{\"query\":\"query(\$h:String!){collection(handle:\$h){title products(first:5){edges{node{id title availableForSale}}}}}\",\"variables\":{\"h\":\"${TEST_COLLECTION_HANDLE}\"}}"
+      - name: Ensure Android project files exist
+        script: |
+          set -e
+          if [ ! -f "android/app/build.gradle" ] && [ ! -f "android/app/build.gradle.kts" ]; then
+            flutter create --platforms=android --org com.poshtikam --project-name poshtikam_app .
           fi
-
-          echo "=== Case 1: Search query (${TEST_SEARCH_QUERY}) ==="
-          curl -sS -w "\nHTTP_STATUS:%{http_code}\n" \
-            -X POST "$ENDPOINT" \
-            -H "Content-Type: application/json" \
-            -H "X-Shopify-Storefront-Access-Token: ${SHOPIFY_STOREFRONT_TOKEN}" \
-            -d "{\"query\":\"query(\$q:String!){products(first:5,query:\$q){edges{node{id title handle availableForSale}}}}\",\"variables\":{\"q\":\"${TEST_SEARCH_QUERY}\"}}"
-
-          echo "=== Case 2: Collection handle (${TEST_COLLECTION_HANDLE}) ==="
-          curl -sS -w "\nHTTP_STATUS:%{http_code}\n" \
-            -X POST "$ENDPOINT" \
-            -H "Content-Type: application/json" \
-            -H "X-Shopify-Storefront-Access-Token: ${SHOPIFY_STOREFRONT_TOKEN}" \
-            -d "{\"query\":\"query(\$h:String!){collection(handle:\$h){id title handle products(first:5){edges{node{id title availableForSale}}}}}\",\"variables\":{\"h\":\"${TEST_COLLECTION_HANDLE}\"}}"
-
-          echo "=== Case 3: Broad active catalog check (first 3 products) ==="
-          curl -sS -w "\nHTTP_STATUS:%{http_code}\n" \
-            -X POST "$ENDPOINT" \
-            -H "Content-Type: application/json" \
-            -H "X-Shopify-Storefront-Access-Token: ${SHOPIFY_STOREFRONT_TOKEN}" \
-            -d '{"query":"{products(first:3){edges{node{id title handle}}}}"}'
       - name: Get Flutter dependencies
         script: |
           flutter pub get
