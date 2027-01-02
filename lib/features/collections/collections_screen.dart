@@ -1,98 +1,73 @@
 import 'package:flutter/material.dart';
-import '../../core/shopify_client.dart';
+import 'collection_products_screen.dart';
 
-class CollectionProductsScreen extends StatefulWidget {
+class CollectionItem {
   final String title;
   final String handle;
 
-  const CollectionProductsScreen({
-    super.key,
-    required this.title,
-    required this.handle,
-  });
-
-  @override
-  State<CollectionProductsScreen> createState() =>
-      _CollectionProductsScreenState();
+  const CollectionItem(this.title, this.handle);
 }
 
-class _CollectionProductsScreenState extends State<CollectionProductsScreen> {
-  final ShopifyClient _client = ShopifyClient();
-  late Future<List<StorefrontProduct>> _future;
+class CollectionsScreen extends StatelessWidget {
+  const CollectionsScreen({super.key});
 
-  @override
-  void initState() {
-    super.initState();
-    _future = _client.fetchCollectionProducts(widget.handle);
-  }
+  static const Color royalPlum = Color(0xFF531954);
+  static const Color warmGold = Color(0xFFC49A45);
+
+  static const List<CollectionItem> _collections = [
+    CollectionItem('1. Premium Nuts', 'premium-nuts'),
+    CollectionItem('2. Dry Fruits', 'dry-fruits'),
+    CollectionItem('3. Seeds & Berries', 'seeds-berries'),
+    CollectionItem('4. Breakfast & Healthy Mixes', 'breakfast-healthy-mixes'),
+    CollectionItem('5. Chocolates', 'chocolates'),
+    CollectionItem('6. Dates', 'dates'),
+    CollectionItem('7. Roasted Snacks', 'roasted-snacks'),
+    CollectionItem('8. Gift Boxes', 'gift-boxes'),
+    CollectionItem('9. Trail Mixes', 'trail-mixes'),
+    CollectionItem('10. Nut Butters', 'nut-butters'),
+    CollectionItem('11. Traditional Sweets', 'traditional-sweets'),
+    CollectionItem('12. Organic Staples', 'organic-staples'),
+    CollectionItem('13. Combos & Packs', 'combos-packs'),
+    CollectionItem('14. Beverages', 'beverages'),
+  ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.title)),
-      body: FutureBuilder<List<StorefrontProduct>>(
-        future: _future,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (snapshot.hasError) {
-            return Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text('Failed to load products:\n${snapshot.error}'),
-            );
-          }
-          final items = snapshot.data ?? const [];
-          if (items.isEmpty) {
-            return const Center(child: Text('No products in this collection.'));
-          }
-          return GridView.builder(
-            padding: const EdgeInsets.all(12),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              childAspectRatio: 0.72,
-              crossAxisSpacing: 10,
-              mainAxisSpacing: 10,
+      appBar: AppBar(
+        title: const Text('Collections'),
+        backgroundColor: royalPlum,
+        foregroundColor: Colors.white,
+      ),
+      body: ListView.separated(
+        padding: const EdgeInsets.all(12),
+        itemCount: _collections.length,
+        separatorBuilder: (_, __) => const SizedBox(height: 8),
+        itemBuilder: (context, index) {
+          final item = _collections[index];
+          return Card(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: BorderSide(color: warmGold.withValues(alpha: 0.45)),
             ),
-            itemCount: items.length,
-            itemBuilder: (context, index) {
-              final p = items[index];
-              return Card(
-                clipBehavior: Clip.antiAlias,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: p.imageUrl != null
-                          ? Image.network(
-                              p.imageUrl!,
-                              fit: BoxFit.cover,
-                              width: double.infinity,
-                            )
-                          : const Center(child: Icon(Icons.image_not_supported)),
+            child: ListTile(
+              title: Text(
+                item.title,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+              subtitle: Text('handle: ${item.handle}'),
+              trailing: const Icon(Icons.chevron_right, color: royalPlum),
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => CollectionProductsScreen(
+                      title: item.title,
+                      handle: item.handle,
                     ),
-                    Padding(
-                      padding: const EdgeInsets.all(8),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            p.title,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          if (p.priceAmount != null)
-                            Text(
-                              '${p.currencyCode ?? ''} ${p.priceAmount}',
-                              style: const TextStyle(fontWeight: FontWeight.w600),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
+                  ),
+                );
+              },
+            ),
           );
         },
       ),
