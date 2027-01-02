@@ -5,10 +5,11 @@ class PoshtikamTheme {
   static const Color actionGreen = Color(0xFF388E3C);
   static const Color saleRed = Color(0xFFF44336);
   static const Color backgroundWhite = Color(0xFFFFFFFF);
-  static const Color surfaceGrey = Color(0xFFF0F0F0);
-  static const Color dividerGrey = Color(0xFFD9D9D9);
-  static const Color borderGrey = Color(0xFFBDBDBD);
-  static const Color textBlack = Color(0xFF000000);
+  static const Color surfaceGrey = Color(0xFFF6F5F7);
+  static const Color promoBeige = Color(0xFFF6F1E7);
+  static const Color dividerGrey = Color(0xFFE6E3E8);
+  static const Color borderGrey = Color(0xFFD9D9D9);
+  static const Color textBlack = Color(0xFF141414);
 
   static const String headerLogoUrl =
       'https://cdn.shopify.com/s/files/1/0731/8441/1822/files/poshtikam_logo.png?v=1770107842';
@@ -40,6 +41,7 @@ class PoshtikamTheme {
         style: ElevatedButton.styleFrom(
           backgroundColor: actionGreen,
           foregroundColor: backgroundWhite,
+          elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(radius),
           ),
