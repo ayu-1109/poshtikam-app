@@ -35,8 +35,7 @@ class ShopifyClient {
     defaultValue: '',
   );
 
-  Uri get _endpoint =>
-      Uri.https(storeDomain, '/api/$apiVersion/graphql.json');
+  Uri get _endpoint => Uri.https(storeDomain, '/api/$apiVersion/graphql.json');
 
   Future> _postGraphQL(
     String query,
@@ -69,7 +68,8 @@ class ShopifyClient {
   List<StorefrontProduct> _parseEdges(List<dynamic>? edges) {
     if (edges == null) return const [];
     return edges.map((edge) {
-      final node = (edge as Map<String, dynamic>)['node'] as Map<String, dynamic>;
+      final node =
+          (edge as Map<String, dynamic>)['node'] as Map<String, dynamic>;
       final featured = node['featuredImage'] as Map<String, dynamic>?;
       final priceRange = node['priceRange'] as Map<String, dynamic>?;
       final minPrice = priceRange?['minVariantPrice'] as Map<String, dynamic>?;
@@ -151,4 +151,3 @@ class ShopifyClient {
     return _parseEdges(products?['edges'] as List<dynamic>?);
   }
 }
-
