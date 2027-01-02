@@ -17,54 +17,48 @@ class PoshtikamHeader extends StatelessWidget implements PreferredSizeWidget {
   });
 
   @override
-  Size get preferredSize => const Size.fromHeight(62);
+  Size get preferredSize => const Size.fromHeight(64);
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: PoshtikamTheme.backgroundWhite,
+      color: const Color(0xFF2B0B30),
       child: SafeArea(
         bottom: false,
         child: Container(
-          height: 62,
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: const BoxDecoration(
-            border: Border(bottom: BorderSide(color: PoshtikamTheme.dividerGrey)),
-          ),
+          height: 64,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
           child: Row(
             children: [
               if (showBack)
                 IconButton(
-                  icon: const Icon(Icons.arrow_back, color: PoshtikamTheme.textBlack),
+                  icon: const Icon(Icons.arrow_back, color: Colors.white),
                   onPressed: () => Navigator.of(context).maybePop(),
                 )
               else
                 IconButton(
-                  icon: const Icon(Icons.search, color: PoshtikamTheme.accentPurple),
+                  icon: const Icon(Icons.search, color: Colors.white),
                   onPressed: onSearchTap,
                 ),
               Expanded(
                 child: Center(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF2B0B30),
-                      borderRadius: BorderRadius.circular(PoshtikamTheme.radius),
-                    ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                     child: Image.network(
-                      PoshtikamTheme.headerLogoUrl,
-                      height: 36,
+                      PoshtikamTheme.bannerLogoUrl,
+                      height: 44,
                       fit: BoxFit.contain,
                       errorBuilder: (_, __, ___) => Image.network(
-                        PoshtikamTheme.bannerLogoUrl,
-                        height: 36,
+                        PoshtikamTheme.headerLogoUrl,
+                        height: 44,
                         fit: BoxFit.contain,
                         errorBuilder: (_, __, ___) => const Text(
                           'POSHTIKAM',
                           style: TextStyle(
                             color: Colors.white,
+                            fontSize: 18,
                             fontWeight: FontWeight.w700,
-                            letterSpacing: 1.2,
+                            letterSpacing: 1.5,
                           ),
                         ),
                       ),
@@ -84,7 +78,7 @@ class PoshtikamHeader extends StatelessWidget implements PreferredSizeWidget {
                           state.wishlistCount > 0
                               ? Icons.favorite
                               : Icons.favorite_border,
-                          color: PoshtikamTheme.accentPurple,
+                          color: Colors.white,
                         ),
                         onPressed: onWishlistTap ??
                             () => showStoreBagSheet(context, initialTab: 1),
@@ -95,7 +89,7 @@ class PoshtikamHeader extends StatelessWidget implements PreferredSizeWidget {
                           IconButton(
                             icon: const Icon(
                               Icons.shopping_basket_outlined,
-                              color: PoshtikamTheme.accentPurple,
+                              color: Colors.white,
                             ),
                             onPressed: onCartTap ??
                                 () => showStoreBagSheet(context, initialTab: 0),
