@@ -86,7 +86,8 @@ class StoreState extends ChangeNotifier {
 }
 
 void showStoreBagSheet(BuildContext context, {int initialTab = 0}) {
-  final noteController = TextEditingController(text: StoreState.instance.orderNote);
+  final noteController =
+      TextEditingController(text: StoreState.instance.orderNote);
   final codeController =
       TextEditingController(text: StoreState.instance.appliedDiscountCode);
 
@@ -109,19 +110,21 @@ void showStoreBagSheet(BuildContext context, {int initialTab = 0}) {
             final threshold = PoshtikamTheme.freeShippingThreshold;
             final remaining = (threshold - subtotal).clamp(0, threshold);
             final progress = (subtotal / threshold).clamp(0.0, 1.0);
-            final deliveryFee = subtotal == 0 || subtotal >= threshold ? 0.0 : 80.0;
+            final deliveryFee =
+                subtotal == 0 || subtotal >= threshold ? 0.0 : 80.0;
             final discount =
                 state.appliedDiscountCode == 'POSHTI150' && subtotal >= 500
                     ? 150.0
                     : 0.0;
-            final total = (subtotal + deliveryFee - discount).clamp(0, double.infinity);
+            final total =
+                (subtotal + deliveryFee - discount).clamp(0, double.infinity);
 
             return Padding(
               padding: EdgeInsets.only(
                 bottom: MediaQuery.of(context).viewInsets.bottom,
               ),
               child: SizedBox(
-                height: MediaQuery.of(context).size.height * 0.82,
+                height: MediaQuery.of(context).size.height * 0.84,
                 child: Column(
                   children: [
                     Padding(
@@ -171,52 +174,53 @@ void showStoreBagSheet(BuildContext context, {int initialTab = 0}) {
                     Expanded(
                       child: TabBarView(
                         children: [
-                          Column(
-                            children: [
-                              Container(
-                                width: double.infinity,
-                                padding: const EdgeInsets.all(12),
-                                color: PoshtikamTheme.surfaceGrey,
-                                child: Column(
+                          state.cartItems.isEmpty
+                              ? _EmptyCartView(onClose: () => Navigator.of(ctx).pop())
+                              : Column(
                                   children: [
-                                    Text(
-                                      remaining == 0 && subtotal > 0
-                                          ? 'You unlocked FREE shipping!'
-                                          : 'You are Rs. ${remaining.toStringAsFixed(0)} away from FREE shipping!',
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 12.5,
+                                    Container(
+                                      width: double.infinity,
+                                      padding: const EdgeInsets.all(12),
+                                      color: PoshtikamTheme.surfaceGrey,
+                                      child: Column(
+                                        children: [
+                                          Text(
+                                            remaining == 0 && subtotal > 0
+                                                ? 'You unlocked FREE shipping!'
+                                                : 'You are Rs. ${remaining.toStringAsFixed(0)} away from FREE shipping!',
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 12.5,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 6),
+                                          ClipRRect(
+                                            borderRadius: BorderRadius.circular(8),
+                                            child: LinearProgressIndicator(
+                                              value: progress,
+                                              minHeight: 7,
+                                              backgroundColor:
+                                                  PoshtikamTheme.dividerGrey,
+                                              valueColor:
+                                                  const AlwaysStoppedAnimation<
+                                                      Color>(
+                                                PoshtikamTheme.actionGreen,
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(height: 4),
+                                          const Text(
+                                            'Free shipping on orders above Rs. 1,999',
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              color: Colors.black54,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
-                                    const SizedBox(height: 6),
-                                    ClipRRect(
-                                      borderRadius: BorderRadius.circular(8),
-                                      child: LinearProgressIndicator(
-                                        value: progress,
-                                        minHeight: 7,
-                                        backgroundColor: PoshtikamTheme.dividerGrey,
-                                        valueColor: const AlwaysStoppedAnimation<Color>(
-                                          PoshtikamTheme.actionGreen,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    const Text(
-                                      'Free shipping on orders above Rs. 1,999',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        color: Colors.black54,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Expanded(
-                                child: state.cartItems.isEmpty
-                                    ? const Center(
-                                        child: Text('Your cart is empty.'),
-                                      )
-                                    : ListView.separated(
+                                    Expanded(
+                                      child: ListView.separated(
                                         padding: const EdgeInsets.all(12),
                                         itemCount: state.cartItems.length,
                                         separatorBuilder: (_, __) =>
@@ -261,7 +265,8 @@ void showStoreBagSheet(BuildContext context, {int initialTab = 0}) {
                                                       overflow:
                                                           TextOverflow.ellipsis,
                                                       style: const TextStyle(
-                                                        fontWeight: FontWeight.w600,
+                                                        fontWeight:
+                                                            FontWeight.w600,
                                                         fontSize: 13,
                                                       ),
                                                     ),
@@ -269,7 +274,8 @@ void showStoreBagSheet(BuildContext context, {int initialTab = 0}) {
                                                     Text(
                                                       'Rs. ${p.priceAmount ?? '0'}',
                                                       style: const TextStyle(
-                                                        fontWeight: FontWeight.w700,
+                                                        fontWeight:
+                                                            FontWeight.w700,
                                                         fontSize: 13,
                                                       ),
                                                     ),
@@ -280,20 +286,23 @@ void showStoreBagSheet(BuildContext context, {int initialTab = 0}) {
                                                           icon: Icons.remove,
                                                           onTap: () => state
                                                               .updateQuantity(
-                                                                p.id,
-                                                                -1,
-                                                              ),
+                                                            p.id,
+                                                            -1,
+                                                          ),
                                                         ),
                                                         Padding(
                                                           padding:
-                                                              const EdgeInsets.symmetric(
+                                                              const EdgeInsets
+                                                                  .symmetric(
                                                                 horizontal: 12,
                                                               ),
                                                           child: Text(
                                                             '${line.quantity}',
-                                                            style: const TextStyle(
+                                                            style:
+                                                                const TextStyle(
                                                               fontWeight:
-                                                                  FontWeight.w600,
+                                                                  FontWeight
+                                                                      .w600,
                                                             ),
                                                           ),
                                                         ),
@@ -301,9 +310,9 @@ void showStoreBagSheet(BuildContext context, {int initialTab = 0}) {
                                                           icon: Icons.add,
                                                           onTap: () => state
                                                               .updateQuantity(
-                                                                p.id,
-                                                                1,
-                                                              ),
+                                                            p.id,
+                                                            1,
+                                                          ),
                                                         ),
                                                       ],
                                                     ),
@@ -322,108 +331,125 @@ void showStoreBagSheet(BuildContext context, {int initialTab = 0}) {
                                           );
                                         },
                                       ),
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(14, 6, 14, 14),
-                                child: Column(
-                                  children: [
-                                    TextField(
-                                      controller: noteController,
-                                      onChanged: state.setOrderNote,
-                                      decoration: InputDecoration(
-                                        hintText: 'Add order note...',
-                                        isDense: true,
-                                        contentPadding: const EdgeInsets.symmetric(
-                                          horizontal: 12,
-                                          vertical: 10,
-                                        ),
-                                        border: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            PoshtikamTheme.radius,
-                                          ),
-                                          borderSide: const BorderSide(
-                                            color: PoshtikamTheme.borderGrey,
-                                          ),
-                                        ),
-                                      ),
                                     ),
-                                    const SizedBox(height: 8),
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: TextField(
-                                            controller: codeController,
+                                    Padding(
+                                      padding: const EdgeInsets.fromLTRB(
+                                        14,
+                                        6,
+                                        14,
+                                        14,
+                                      ),
+                                      child: Column(
+                                        children: [
+                                          TextField(
+                                            controller: noteController,
+                                            onChanged: state.setOrderNote,
                                             decoration: InputDecoration(
-                                              hintText: 'Discount code (POSHTI150)',
+                                              hintText: 'Add order note...',
                                               isDense: true,
                                               contentPadding:
                                                   const EdgeInsets.symmetric(
-                                                    horizontal: 12,
-                                                    vertical: 10,
-                                                  ),
+                                                horizontal: 12,
+                                                vertical: 10,
+                                              ),
                                               border: OutlineInputBorder(
                                                 borderRadius:
                                                     BorderRadius.circular(
-                                                      PoshtikamTheme.radius,
-                                                    ),
+                                                  PoshtikamTheme.radius,
+                                                ),
                                                 borderSide: const BorderSide(
-                                                  color: PoshtikamTheme.borderGrey,
+                                                  color:
+                                                      PoshtikamTheme.borderGrey,
                                                 ),
                                               ),
                                             ),
                                           ),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        OutlinedButton(
-                                          style: OutlinedButton.styleFrom(
-                                            foregroundColor:
-                                                PoshtikamTheme.accentPurple,
-                                            side: const BorderSide(
-                                              color: PoshtikamTheme.accentPurple,
-                                            ),
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius: BorderRadius.circular(
-                                                PoshtikamTheme.radius,
+                                          const SizedBox(height: 8),
+                                          Row(
+                                            children: [
+                                              Expanded(
+                                                child: TextField(
+                                                  controller: codeController,
+                                                  decoration: InputDecoration(
+                                                    hintText:
+                                                        'Discount code (POSHTI150)',
+                                                    isDense: true,
+                                                    contentPadding:
+                                                        const EdgeInsets
+                                                            .symmetric(
+                                                      horizontal: 12,
+                                                      vertical: 10,
+                                                    ),
+                                                    border: OutlineInputBorder(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                        PoshtikamTheme.radius,
+                                                      ),
+                                                      borderSide:
+                                                          const BorderSide(
+                                                        color: PoshtikamTheme
+                                                            .borderGrey,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
                                               ),
+                                              const SizedBox(width: 8),
+                                              OutlinedButton(
+                                                style: OutlinedButton.styleFrom(
+                                                  foregroundColor:
+                                                      PoshtikamTheme.accentPurple,
+                                                  side: const BorderSide(
+                                                    color: PoshtikamTheme
+                                                        .accentPurple,
+                                                  ),
+                                                  shape: RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                      PoshtikamTheme.radius,
+                                                    ),
+                                                  ),
+                                                ),
+                                                onPressed: () =>
+                                                    state.applyDiscountCode(
+                                                  codeController.text,
+                                                ),
+                                                child: const Text('Apply'),
+                                              ),
+                                            ],
+                                          ),
+                                          const SizedBox(height: 10),
+                                          _SummaryRow(
+                                            label: 'Subtotal',
+                                            value:
+                                                'Rs. ${subtotal.toStringAsFixed(0)}',
+                                          ),
+                                          _SummaryRow(
+                                            label: 'Delivery',
+                                            value: deliveryFee == 0
+                                                ? 'FREE'
+                                                : 'Rs. ${deliveryFee.toStringAsFixed(0)}',
+                                          ),
+                                          if (discount > 0)
+                                            _SummaryRow(
+                                              label:
+                                                  'Discount (${state.appliedDiscountCode})',
+                                              value:
+                                                  '-Rs. ${discount.toStringAsFixed(0)}',
                                             ),
+                                          const Divider(height: 14),
+                                          _SummaryRow(
+                                            label: 'Total',
+                                            value:
+                                                'Rs. ${total.toStringAsFixed(0)}',
+                                            bold: true,
                                           ),
-                                          onPressed: () => state.applyDiscountCode(
-                                            codeController.text,
-                                          ),
-                                          child: const Text('Apply'),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 10),
-                                    _SummaryRow(
-                                      label: 'Subtotal',
-                                      value: 'Rs. ${subtotal.toStringAsFixed(0)}',
-                                    ),
-                                    _SummaryRow(
-                                      label: 'Delivery',
-                                      value: deliveryFee == 0
-                                          ? 'FREE'
-                                          : 'Rs. ${deliveryFee.toStringAsFixed(0)}',
-                                    ),
-                                    if (discount > 0)
-                                      _SummaryRow(
-                                        label: 'Discount (${state.appliedDiscountCode})',
-                                        value: '-Rs. ${discount.toStringAsFixed(0)}',
-                                      ),
-                                    const Divider(height: 14),
-                                    _SummaryRow(
-                                      label: 'Total',
-                                      value: 'Rs. ${total.toStringAsFixed(0)}',
-                                      bold: true,
-                                    ),
-                                    const SizedBox(height: 10),
-                                    SizedBox(
-                                      width: double.infinity,
-                                      height: 46,
-                                      child: ElevatedButton(
-                                        onPressed: state.cartItems.isEmpty
-                                            ? null
-                                            : () {
+                                          const SizedBox(height: 10),
+                                          SizedBox(
+                                            width: double.infinity,
+                                            height: 46,
+                                            child: ElevatedButton(
+                                              onPressed: () {
                                                 ScaffoldMessenger.of(context)
                                                     .showSnackBar(
                                                   const SnackBar(
@@ -433,14 +459,14 @@ void showStoreBagSheet(BuildContext context, {int initialTab = 0}) {
                                                   ),
                                                 );
                                               },
-                                        child: const Text('Check Out  →'),
+                                              child: const Text('Check Out  →'),
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ],
                                 ),
-                              ),
-                            ],
-                          ),
                           state.wishlistItems.isEmpty
                               ? const Center(
                                   child: Text('No saved items in wishlist.'),
@@ -491,7 +517,8 @@ void showStoreBagSheet(BuildContext context, {int initialTab = 0}) {
                                             onPressed: () => state.addToCart(p),
                                           ),
                                           IconButton(
-                                            icon: const Icon(Icons.delete_outline),
+                                            icon: const Icon(
+                                                Icons.delete_outline),
                                             onPressed: () =>
                                                 state.toggleWishlist(p),
                                           ),
@@ -512,6 +539,79 @@ void showStoreBagSheet(BuildContext context, {int initialTab = 0}) {
       );
     },
   );
+}
+
+class _EmptyCartView extends StatelessWidget {
+  final VoidCallback onClose;
+
+  const _EmptyCartView({required this.onClose});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.shopping_cart_outlined,
+              size: 64,
+              color: Colors.black38,
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Your Cart is Empty',
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: PoshtikamTheme.accentPurple,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 14,
+                ),
+              ),
+              onPressed: onClose,
+              icon: const Icon(Icons.arrow_back, size: 18),
+              label: const Text('Continue Shopping'),
+            ),
+            const SizedBox(height: 24),
+            const Text(
+              'Have an account?',
+              style: TextStyle(fontSize: 15, color: Colors.black87),
+            ),
+            const SizedBox(height: 4),
+            TextButton(
+              onPressed: onClose,
+              child: const Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: 'Log in',
+                      style: TextStyle(
+                        color: PoshtikamTheme.accentPurple,
+                        decoration: TextDecoration.underline,
+                      ),
+                    ),
+                    TextSpan(
+                      text: ' to check out faster.',
+                      style: TextStyle(color: Colors.black87),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _StepperBtn extends StatelessWidget {
